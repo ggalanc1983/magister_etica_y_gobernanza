@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avance 2: marco de gobernanza</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: documento formal de entrega, mismo texto que el doc.
+   IDEA: un informe impreso con notas al margen que aparecen al señalar cada código.
+   PICTURE: el diagrama de tres niveles de gobernanza.
+   COLOUR/TYPE: blanco, tinta, teal para lo señalable; Libre Caslon + Inter.
+   LAYOUT: título, índice, secciones en una columna de lectura, tablas anchas con desplazamiento. */
+
+/* VOICE: ficha de trabajo para un comité, sobria y verificable.
+   IDEA: una tabla de control con notas al margen que aparecen al señalar cada código.
+   PICTURE: el perfil mismo, 12 filas agrupadas por función, con códigos señalables.
+   COLOUR/TYPE: blanco, tinta, teal #0b5d63 para lo señalable, coral solo para "no cumple"; Libre Caslon + Inter.
+   LAYOUT: título, leyenda breve, perfil, acción MEASURE, cobertura de riesgos, fuentes. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5b636b,#9aa8ad);
+--rule:light-dark(#d9dee2,#26343a);--teal:light-dark(#0b5d63,#5cc3c9);--tealbg:light-dark(#e6f2f2,#123033);
+--coral:light-dark(#b8432f,#f08a74);--coralbg:light-dark(#fbece8,#3a1d17);--amb:light-dark(#8a6a12,#e2c05a);--ambbg:light-dark(#fbf5e3,#2e2812);
+--tip:light-dark(#14161a,#eef3f4);--tipink:light-dark(#f4f7f8,#14161a);--tipmut:light-dark(#b9c4c8,#4d5a60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+
+:root{--rule2:light-dark(#9aa5ab,#5a6a70)}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.2vw,44px)}
+main h2{font-size:clamp(24px,3vw,32px);margin:56px 0 12px;padding-top:28px;border-top:1px solid var(--rule)}
+main h3{font-size:21px;margin:34px 0 8px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.by{color:var(--mut);font-size:14px;margin-top:10px}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:14px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+nav.scroll a{color:var(--teal);text-decoration:none;flex:none}
+main p,main li{max-width:76ch}
+main a{color:var(--teal)}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+.tw.wide table{min-width:900px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px;border-bottom:1.5px solid var(--rule2)}
+.fig{margin:18px 0;max-width:760px}.fig svg{width:100%;height:auto;display:block;font-family:Inter,system-ui,sans-serif}
+.hint{display:inline-flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mut);margin-top:14px}
+.k{font:inherit;font-weight:600;color:var(--teal);background:none;border:0;border-bottom:1.5px dotted var(--teal);padding:0;cursor:help;white-space:nowrap}
+.k:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+.k.r{color:inherit;border-bottom-color:var(--mut)}
+html{scroll-padding-top:16px}
+table td,table th{}
+.two th:first-child,.two td:first-child{width:9.5em;font-weight:600}
+main h4{font:600 16px/1.3 Inter,sans-serif;margin:26px 0 4px}
+.cat{display:block;font-size:12.5px;font-weight:400;color:var(--mut);margin-top:4px;white-space:normal;max-width:16em}
+#tip{position:fixed;z-index:10;max-width:min(420px,calc(100vw - 24px));background:var(--tip);color:var(--tipink);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;box-shadow:0 8px 28px rgb(0 0 0/.22);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip h4{margin:0 0 2px;font-size:12px;font-weight:600;color:var(--tipmut)}
+#tip p{margin:0 0 10px}#tip p:last-child{margin:0}
+#tip .en{font-style:italic;color:var(--tipmut);font-size:12.5px}
+#tip strong{font-weight:600}
+table.raci td:not(:first-child),table.raci th:not(:first-child){text-align:center;width:7%}
+table.raci th{font-size:12px}
+mark{background:light-dark(#fff3b0,#5a4a00);color:inherit;padding:0 2px}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+
+</style></head><body>
+<div class="wrap">
+<h1>Avance 2 · Marco de gobernanza: asistente de priorización de lista de espera no GES</h1>
+<div class="by">Grupo 5 · Mabel Herrera, Gerardo Galán, Carla Rojas y Fernando López · 12 de diciembre de 2026</div>
+<nav class="scroll"><a href="#resumen">Resumen ejecutivo</a><a href="#s31">1. Clasificación regulatoria</a><a href="#s32">2. Perfil NIST AI RMF</a><a href="#s33">3. Modelo operativo</a><a href="#raci">4. Matriz RACI</a><a href="#politicas">5. Políticas</a><a href="#retro">6. Retroalimentación del Avance 1</a><a href="#bitacora">7. Bitácora</a><a href="#fuentes">Fuentes</a></nav>
+<div class="hint"><span><span class="k" style="cursor:default">GOVERN_1_1</span>: pasen el cursor para ver la categoría y subcategoría del NIST</span><span><span class="k r" style="cursor:default">R01</span>: pasen el cursor para ver la ficha del riesgo</span></div>
+<main>
+<h2 id="resumen">Resumen ejecutivo</h2>
+<p>La Red de Salud Biobío quiere usar un asistente de inteligencia artificial para ordenar la lista de espera de consultas de especialidad no GES (las que no tienen un plazo garantizado por ley) según el riesgo clínico de cada paciente. El asistente solo recomienda: siempre decide un profesional o el comité de priorización.</p>
+<p>Como el asistente influye en quién se atiende primero en un servicio público y usa datos de salud, lo tratamos como un sistema de <strong>alto riesgo</strong>. En Chile, las reglas que más pesan son los derechos de los pacientes y la protección de datos personales, cuya nueva ley será obligatoria desde el 15 de octubre de 2027.</p>
+<p>Para gobernarlo proponemos:</p>
+<ul>
+<li><strong>12 acciones concretas</strong>, cada una con un responsable y un documento que demuestra que se hizo.</li>
+<li><strong>Tres niveles de decisión</strong>: el comité de priorización resuelve casos, el Comité de Ética e IA aprueba cada versión del modelo y la Dirección del Servicio de Salud decide si se usa o se suspende.</li>
+<li><strong>Tres políticas con metas medibles</strong>: trato justo entre pacientes rurales y urbanos, vigilancia del desempeño del asistente y protección de los datos de salud.</li>
+</ul>
+<p>Hay un resultado pendiente: la versión 1.1 del modelo daba menos prioridad a los pacientes rurales y no cumple la meta de equidad. La versión 1.2, que ya no usa el dato de contactabilidad, sí la cumple en el laboratorio, pero falta medir sus errores antes del piloto.</p>
+<p>El asistente de IA que ordena la lista de espera no GES de la red de
+Biobío es un sistema de <strong>alto riesgo</strong> según el AI Act,
+usado como referente. Sus 15 riesgos (4 críticos y 11 altos) se
+gestionan con un perfil NIST de 12 acciones y un modelo de gobernanza de
+tres niveles: operativo, táctico y directivo.</p>
+<p>Este documento responde la lista de cotejo del Avance 2. Los riesgos,
+controles y metas vienen de la matriz del Avance 1; la sección 6 resume
+qué cambió desde entonces.</p>
+<h2 id="s31">1. Clasificación regulatoria</h2>
+<p>El sistema es de alto riesgo porque el Servicio de Salud lo usa para
+decidir el acceso a la atención pública y porque arma un perfil de cada
+paciente. En Chile, la norma que hoy más pesa es la protección de datos
+de salud.</p>
+<h3
+id="nivel-de-riesgo-según-el-ai-act-referente-no-norma-aplicable-en-chile">Nivel
+de riesgo según el AI Act (referente, no norma aplicable en Chile)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pregunta del árbol</th>
+<th>Respuesta</th>
+<th>Fundamento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. ¿Es una práctica prohibida?</td>
+<td>No</td>
+<td>Art. 5.1 c): el puntaje clínico no es una «nota social»; solo ordena
+la atención de salud.</td>
+</tr>
+<tr class="even">
+<td>2. ¿Es parte de un producto regulado?</td>
+<td>No, en principio</td>
+<td>Anexo I y art. 6.1: no diagnostica. Si se declarara que predice el
+deterioro de cada paciente, podría ser software médico (Reglamento
+2017/745).</td>
+</tr>
+<tr class="odd">
+<td>3. ¿Su uso está en el Anexo III?</td>
+<td><strong>Sí</strong></td>
+<td>Anexo III, punto 5 a): una institución pública decide quién accede
+antes a la salud y quién sale de la lista. El 5 d) no aplica: es solo
+para urgencias.</td>
+</tr>
+<tr class="even">
+<td>3b. ¿Aplica la excepción del art. 6.3?</td>
+<td>No</td>
+<td>Influye en la decisión (R03) y arma perfiles de pacientes; un
+sistema del Anexo III que perfila siempre es de alto riesgo.</td>
+</tr>
+<tr class="odd">
+<td>4. ¿Conversa o genera contenido?</td>
+<td>No</td>
+<td>Art. 50: no hay chatbot ni contenido sintético.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resultado: alto riesgo.</strong> En Europa, las obligaciones
+para estos sistemas rigen desde el 2 de diciembre de 2027, según el
+Digital Omnibus. Las principales: gestión de riesgos (art. 9), calidad
+de datos (art. 10), registros (art. 12), supervisión humana (art. 14),
+evaluación de impacto en derechos por ser institución pública (art. 27)
+y derecho a explicación (art. 86).</p>
+<h3 id="ley-21.719-de-protección-de-datos-personales">Ley 21.719 de
+protección de datos personales</h3>
+<p>La Ley 21.855, publicada el 23 de noviembre de 2026, postergó su
+entrada en vigencia al <strong>15 de octubre de 2027</strong>. Las
+obligaciones no cambian, solo su fecha; el sistema debe diseñarse desde
+ya para cumplirlas.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Obligación</th>
+<th>Qué exige en este caso</th>
+<th>Riesgos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Base de licitud</td>
+<td>El Servicio de Salud trata los datos dentro de sus funciones legales
+de atención. Reutilizar 5 años de historia clínica para entrenar el
+modelo es otra finalidad: requiere justificarla y evaluarla antes.</td>
+<td>R05, R07</td>
+</tr>
+<tr class="even">
+<td>Datos sensibles (salud)</td>
+<td>Solo los datos de salud necesarios para priorizar (art. 16 bis y
+principio de proporcionalidad, art. 3 c). Nada de VIH, violencia o salud
+mental si no aporta a la prioridad.</td>
+<td>R05, R13</td>
+</tr>
+<tr class="odd">
+<td>Evaluación de impacto</td>
+<td>Obligatoria antes del piloto por tratar datos sensibles a gran
+escala con decisiones automatizadas (art. 15 ter).</td>
+<td>R05</td>
+</tr>
+<tr class="even">
+<td>Seguridad y confidencialidad</td>
+<td>Seudonimización, acceso por rol y medidas contra la reidentificación
+(art. 3 h y art. 14 quinquies).</td>
+<td>R11</td>
+</tr>
+<tr class="odd">
+<td>Encargado de tratamiento</td>
+<td>Contrato con el proveedor que fije objeto, finalidad y seguridad
+(art. 15 bis).</td>
+<td>R09</td>
+</tr>
+<tr class="even">
+<td>Derechos de los titulares</td>
+<td>Acceso, rectificación (un registro mal marcado como fallecido),
+supresión, oposición y portabilidad.</td>
+<td>R04</td>
+</tr>
+<tr class="odd">
+<td>Decisiones automatizadas</td>
+<td>Derecho a pedir explicación e intervención humana (art. 8 bis) y
+deber de informar (art. 14 ter).</td>
+<td>R03, R14</td>
+</tr>
+</tbody>
+</table>
+<h3 id="proyecto-de-ley-de-ia-en-chile-no-vigente">Proyecto de ley de IA
+en Chile (no vigente)</h3>
+<p>El proyecto que regula los sistemas de IA (boletines 15.869-19 y
+16.821-19, refundidos) está en segundo trámite en el Senado. La Comisión
+de Desafíos del Futuro lo aprobó en general el 26 de octubre de 2026 y
+fijó el 4 de diciembre como plazo para indicaciones. Según el Diario
+Financiero (10 de diciembre de 2026), el Ejecutivo ingresó una indicación
+sustitutiva de 23 artículos que elimina la clasificación por riesgo,
+propone una ley marco habilitante y deja las sanciones a la regulación
+sectorial y general. Por eso no se usa como norma: no está vigente y su
+texto puede cambiar. Si se aprueba así, la protección de este sistema
+seguirá dependiendo sobre todo de la Ley 21.719 y de las leyes de salud,
+y el AI Act seguirá siendo útil solo como referente.</p>
+<h3 id="normas-sectoriales-vigentes">Normas sectoriales vigentes</h3>
+<ul>
+<li><strong>Ley 20.584</strong> (derechos y deberes de los pacientes):
+atención oportuna y sin discriminación (art. 2), pertinencia cultural
+(art. 7), reserva de la ficha clínica (art. 13) y derecho a reclamar
+(art. 37). Riesgos R01, R02, R12, R14.</li>
+<li><strong>Ley 20.609</strong> (antidiscriminación): prohíbe la
+discriminación arbitraria por etnia, nacionalidad o situación
+socioeconómica. Riesgos R02, R15.</li>
+<li><strong>Ley 18.575</strong> (probidad administrativa): los egresos
+por causales administrativas no pueden usarse para mostrar una lista más
+corta. Riesgo R12.</li>
+</ul>
+<h2 id="s32">2. Perfil NIST AI RMF</h2>
+<p>El perfil tiene 12 acciones, 3 por función, y cada una controla al
+menos un riesgo de la matriz; los 15 riesgos quedan cubiertos. Las
+subcategorías se tomaron del NIST AI RMF 1.0 (NIST AI 100-1, 2023),
+partiendo de los riesgos críticos y altos, no del catálogo completo.</p>
+<h3 id="perfil-por-función">Perfil por función</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Subcategoría</th>
+<th>Qué pide el NIST</th>
+<th>Acción</th>
+<th>Evidencia</th>
+<th>Responsable</th>
+<th>Riesgo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GOVERN_1_1</td>
+<td>Requisitos legales comprendidos, gestionados y documentados</td>
+<td>Registro normativo del sistema (Ley 21.719, Ley 20.584, Ley 20.609,
+AI Act como referente), revisado cada 6 meses</td>
+<td>Registro normativo versionado y fechado</td>
+<td>Encargado de protección de datos</td>
+<td>R05, R14</td>
+</tr>
+<tr class="even">
+<td>GOVERN_2_1</td>
+<td>Roles, responsabilidades y líneas de comunicación documentados y
+claros</td>
+<td>Crear el Comité de Ética e IA, nombrar dueños de cada control y
+publicar los criterios de priorización</td>
+<td>Acta de constitución, RACI y criterios publicados</td>
+<td>Dirección del Servicio de Salud</td>
+<td>R03, R08</td>
+</tr>
+<tr class="odd">
+<td>GOVERN_6_1</td>
+<td>Políticas para los riesgos que vienen de terceros</td>
+<td>Contrato de encargo con auditoría independiente anual, acceso del
+auditor al modelo y plan de salida</td>
+<td>Contrato firmado e informe de auditoría</td>
+<td>Dirección del Servicio de Salud</td>
+<td>R09</td>
+</tr>
+<tr class="even">
+<td>MAP_1_1</td>
+<td>Uso previsto, contexto y normas aplicables documentados</td>
+<td>Ficha del sistema: prioriza consultas nuevas de especialidad por
+riesgo clínico; no egresa pacientes ni evalúa a profesionales</td>
+<td>Ficha aprobada por el comité</td>
+<td>Responsable del modelo</td>
+<td>R01, R12</td>
+</tr>
+<tr class="odd">
+<td>MAP_2_3</td>
+<td>Calidad, representatividad y procedencia de los datos
+documentadas</td>
+<td>Conciliación mensual de RUN con Registro Civil y DEIS, cierre de
+planillas «sombra» y etiqueta de riesgo definida por clínicos</td>
+<td>Informe de conciliación e inventario de planillas cerrado</td>
+<td>Data steward de lista de espera</td>
+<td>R04, R07, R15</td>
+</tr>
+<tr class="even">
+<td>MAP_3_5</td>
+<td>Procesos de supervisión humana definidos y documentados</td>
+<td>Protocolo de revisión clínica: tope de espera con alerta, override
+con motivo obligatorio y quién revisa cada caso</td>
+<td>Protocolo aprobado y campo de motivo activo en el sistema</td>
+<td>Comité de priorización</td>
+<td>R01, R03, R10</td>
+</tr>
+<tr class="odd">
+<td>MEASURE_2_4</td>
+<td>Funcionamiento del sistema monitoreado en producción</td>
+<td>Tablero mensual de sensibilidad para pacientes de alto riesgo;
+alerta si cae más de 5 puntos</td>
+<td>Tablero e informe mensual</td>
+<td>Responsable del modelo</td>
+<td>R06</td>
+</tr>
+<tr class="even">
+<td>MEASURE_2_10</td>
+<td>Riesgo de privacidad examinado y documentado</td>
+<td>Evaluación de impacto, k-anonimato ≥ 5, muestreo de enmascaramiento
+y revisión de accesos</td>
+<td>Evaluación firmada e informe mensual de privacidad</td>
+<td>Encargado de protección de datos</td>
+<td>R05, R11, R13</td>
+</tr>
+<tr class="odd">
+<td>MEASURE_2_11</td>
+<td>Equidad y sesgo evaluados y documentados</td>
+<td>Razón de tasas rural/urbano y brecha de falsos negativos en cada
+versión; tasa de egreso administrativo por subgrupo</td>
+<td>Informe de equidad por versión</td>
+<td>Responsable del modelo</td>
+<td>R02, R12, R15</td>
+</tr>
+<tr class="even">
+<td>MANAGE_1_3</td>
+<td>Respuesta a los riesgos de alta prioridad planificada y
+documentada</td>
+<td>Regla de no paso a producción: si falla una meta de un riesgo
+crítico, la versión no se usa hasta corregirla</td>
+<td>Acta de decisión del comité por versión</td>
+<td>Comité de Ética e IA</td>
+<td>R02, R04</td>
+</tr>
+<tr class="odd">
+<td>MANAGE_2_4</td>
+<td>Mecanismos para reemplazar, desconectar o desactivar el sistema</td>
+<td>Procedimiento para suspender el asistente y volver a la priorización
+clínica manual, probado una vez al año</td>
+<td>Procedimiento y registro del simulacro</td>
+<td>Dirección del Servicio de Salud</td>
+<td>R06, R08</td>
+</tr>
+<tr class="even">
+<td>MANAGE_4_1</td>
+<td>Monitoreo después del despliegue, con apelación y override</td>
+<td>Aviso a pacientes (también en mapudungun y creole), canal OIRS para
+pedir revisión de la prioridad y revisión mensual de overrides</td>
+<td>Registro de reclamos y de overrides</td>
+<td>Dirección del establecimiento (OIRS)</td>
+<td>R10, R14</td>
+</tr>
+</tbody>
+</table>
+<p>Las tres acciones MEASURE se detallan en la sección 5 como políticas,
+cada una con su control, indicador, umbral, evidencia y qué pasa si no se
+cumple.</p>
+<h3 id="cobertura-de-la-matriz">Cobertura de la matriz</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Riesgo</th>
+<th>Categoría</th>
+<th>Acciones que lo controlan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R01</td>
+<td>Crítico (20)</td>
+<td>MAP_1_1, MAP_3_5</td>
+</tr>
+<tr class="even">
+<td>R02</td>
+<td>Crítico (16)</td>
+<td>MEASURE_2_11, MANAGE_1_3</td>
+</tr>
+<tr class="odd">
+<td>R04</td>
+<td>Crítico (20)</td>
+<td>MAP_2_3, MANAGE_1_3</td>
+</tr>
+<tr class="even">
+<td>R05</td>
+<td>Crítico (15)</td>
+<td>GOVERN_1_1, MEASURE_2_10</td>
+</tr>
+<tr class="odd">
+<td>R03</td>
+<td>Alto (12)</td>
+<td>GOVERN_2_1, MAP_3_5</td>
+</tr>
+<tr class="even">
+<td>R06</td>
+<td>Alto (9)</td>
+<td>MEASURE_2_4, MANAGE_2_4</td>
+</tr>
+<tr class="odd">
+<td>R07</td>
+<td>Alto (12)</td>
+<td>MAP_2_3</td>
+</tr>
+<tr class="even">
+<td>R08</td>
+<td>Alto (12)</td>
+<td>GOVERN_2_1, MANAGE_2_4</td>
+</tr>
+<tr class="odd">
+<td>R09</td>
+<td>Alto (8)</td>
+<td>GOVERN_6_1</td>
+</tr>
+<tr class="even">
+<td>R10</td>
+<td>Alto (12)</td>
+<td>MAP_3_5, MANAGE_4_1</td>
+</tr>
+<tr class="odd">
+<td>R11</td>
+<td>Alto (10)</td>
+<td>MEASURE_2_10</td>
+</tr>
+<tr class="even">
+<td>R12</td>
+<td>Alto (10)</td>
+<td>MAP_1_1, MEASURE_2_11</td>
+</tr>
+<tr class="odd">
+<td>R13</td>
+<td>Alto (12)</td>
+<td>MEASURE_2_10</td>
+</tr>
+<tr class="even">
+<td>R14</td>
+<td>Alto (12)</td>
+<td>GOVERN_1_1, MANAGE_4_1</td>
+</tr>
+<tr class="odd">
+<td>R15</td>
+<td>Alto (12)</td>
+<td>MAP_2_3, MEASURE_2_11</td>
+</tr>
+</tbody>
+</table>
+<p>Los IDs van sin espacios ni tildes para cargarlos en Protégé en la
+Unidad 2.</p>
+<h2 id="s33">3. Modelo operativo de gobernanza</h2>
+<p>La gobernanza funciona en tres niveles: el operativo resuelve casos,
+el Comité de Ética e IA decide sobre el modelo y la Dirección del
+Servicio de Salud decide desplegar o suspender. La estructura usa cargos
+que ya existen en la red, con funciones nuevas; no crea un área de datos
+aparte, porque sería desproporcionada para una red provincial.</p>
+<figure class='fig'><svg viewBox='0 0 760 480' role='img' aria-label='Los problemas suben por tres niveles y cada nivel decide lo suyo' class='dia'><defs><marker id='ar' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='var(--rule2)'/></marker></defs><text x='24' y='30' text-anchor='start' font-size='15' font-weight='600' fill='var(--ink)'>Los problemas suben por tres niveles y cada nivel decide lo suyo</text><text x='24' y='96' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>Directivo</text><text x='24' y='208' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>Táctico</text><text x='24' y='320' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>Operativo</text><g fill='none' stroke='var(--rule2)' stroke-width='1.25'><path d='M350 174V122' marker-end='url(#ar)'/><path d='M410 122V174' marker-end='url(#ar)'/><path d='M350 286V234' marker-end='url(#ar)'/><path d='M410 234V286' marker-end='url(#ar)'/><path d='M113 400V376H647V400'/><path d='M291 400V376'/><path d='M469 400V376'/><path d='M380 376V346' marker-end='url(#ar)'/><path d='M556 92H532' stroke-dasharray='4 4' marker-end='url(#ar)'/></g><text x='342' y='152' text-anchor='end' font-size='11.5' font-weight='400' fill='var(--mut)'>escala</text><text x='418' y='152' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>instruye</text><text x='342' y='264' text-anchor='end' font-size='11.5' font-weight='400' fill='var(--mut)'>escala</text><text x='418' y='264' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>instruye</text><text x='388' y='366' text-anchor='start' font-size='11.5' font-weight='400' fill='var(--mut)'>escala</text><rect x='230' y='64' width='300' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='380' y='88' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Dirección del Servicio de Salud</text><text x='380' y='106' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Decide: desplegar, suspender, contrato</text><rect x='556' y='56' width='180' height='72' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='646' y='78' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>EPD</text><text x='646' y='96' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Protección de datos</text><text x='646' y='112' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>escala directo</text><rect x='220' y='176' width='320' height='56' rx='8' fill='var(--tealbg)' stroke='var(--teal)' stroke-width='2'/><text x='380' y='200' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Comité de Ética e IA</text><text x='380' y='218' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--ink)'>Decide: versiones, criterios, umbrales</text><rect x='230' y='288' width='300' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='380' y='312' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Comité de priorización</text><text x='380' y='330' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Decide: casos, overrides, reclamos</text><rect x='31.0' y='400' width='164' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='113' y='424' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Data owner clínico</text><text x='113' y='442' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Jefe de servicio CNE</text><rect x='209.0' y='400' width='164' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='291' y='424' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Data steward</text><text x='291' y='442' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Gestor lista SIGTE</text><rect x='387.0' y='400' width='164' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='469' y='424' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Custodio de datos</text><text x='469' y='442' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Departamento TIC</text><rect x='565.0' y='400' width='164' height='56' rx='8' fill='none' stroke='var(--rule2)' stroke-width='1.25'/><text x='647' y='424' text-anchor='middle' font-size='13' font-weight='600' fill='var(--ink)'>Resp. del modelo</text><text x='647' y='442' text-anchor='middle' font-size='11.5' font-weight='400' fill='var(--mut)'>Data scientist líder</text></svg></figure>
+<p>Los roles operativos escalan al Comité de priorización; lo que afecta
+al modelo sube al Comité de Ética e IA, y solo la Dirección suspende el
+sistema. El EPD puede ir directo a la Dirección.</p>
+<h3 id="roles-según-dama-dmbok">Roles según DAMA-DMBOK</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rol DAMA</th>
+<th>Quién lo ejerce</th>
+<th>Qué hace</th>
+<th>Qué decide</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Patrocinador ejecutivo</td>
+<td>Director/a del Servicio de Salud</td>
+<td>Da recursos, firma el contrato con el proveedor y responde ante la
+autoridad</td>
+<td>Desplegar, suspender o retirar el sistema</td>
+</tr>
+<tr class="even">
+<td>Consejo de gobierno de datos e IA</td>
+<td>Comité de Ética e IA. Lo preside el subdirector/a médico/a; lo
+integran el EPD, un data owner clínico, el responsable del modelo, la
+jefatura TIC, el asesor jurídico, el referente de salud intercultural y
+un representante del consejo de usuarios</td>
+<td>Sesiona una vez al mes y de forma extraordinaria en 48 horas si un
+riesgo crítico falla su meta</td>
+<td>Paso de cada versión a producción, criterios de priorización y
+respuesta a umbrales críticos</td>
+</tr>
+<tr class="odd">
+<td>Comité operativo</td>
+<td>Comité de priorización: jefaturas de servicio de especialidad y
+gestor/a de lista</td>
+<td>Sesiona cada dos semanas; revisa alertas de tope de espera,
+overrides y reclamos</td>
+<td>Prioridad de casos individuales y respuesta a reclamos</td>
+</tr>
+<tr class="even">
+<td>Dueño de datos (data owner)</td>
+<td>Jefatura de servicio clínico de cada especialidad</td>
+<td>Define qué es riesgo clínico, la etiqueta del modelo y el tope de
+espera</td>
+<td>Reglas clínicas de su especialidad</td>
+</tr>
+<tr class="odd">
+<td>Data steward de negocio</td>
+<td>Gestor/a de lista de espera (SIGTE)</td>
+<td>Calidad de registros, conciliación de RUN, egresos y cierre de
+planillas «sombra»</td>
+<td>Corrección de registros; no decide prioridades</td>
+</tr>
+<tr class="even">
+<td>Custodio de datos (data steward técnico)</td>
+<td>Departamento TIC</td>
+<td>Accesos por rol, registros (logs), seudonimización, respaldos e
+integración con el proveedor</td>
+<td>Cambios técnicos de acceso y seguridad</td>
+</tr>
+<tr class="odd">
+<td>Responsable del modelo</td>
+<td>Data scientist líder de la unidad de gestión de información</td>
+<td>Métricas de desempeño y equidad, ficha del modelo e informes por
+versión</td>
+<td>Propone; no aprueba sus propias versiones</td>
+</tr>
+<tr class="even">
+<td>Encargado/a de protección de datos (EPD)</td>
+<td>Profesional designado, que reporta directo a la Dirección</td>
+<td>Evaluación de impacto, privacidad y respuesta a incidentes de
+datos</td>
+<td>Puede detener un tratamiento de datos y escalar directo a la
+Dirección</td>
+</tr>
+<tr class="odd">
+<td>Canal con pacientes</td>
+<td>OIRS del establecimiento</td>
+<td>Recibe solicitudes de revisión y reclamos</td>
+<td>Deriva; no decide la prioridad</td>
+</tr>
+<tr class="even">
+<td>Encargado de tratamiento (tercero)</td>
+<td>Proveedor del modelo</td>
+<td>Opera y mantiene el modelo según el contrato</td>
+<td>Nada sin instrucción del Servicio de Salud</td>
+</tr>
+</tbody>
+</table>
+<p>El responsable del modelo no es un rol del DAMA-DMBOK. Se agrega
+porque las acciones MEASURE necesitan un dueño técnico de las métricas, y
+porque el mapa de partes interesadas del Avance 1 ya proponía nombrar un
+responsable del modelo que lo documente, valide y monitoree. No aprueba
+sus propias versiones: las aprueba el Comité de Ética e IA.</p>
+<h3 id="quién-escala-y-quién-decide">Quién escala y quién decide</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Evento</th>
+<th>Detecta</th>
+<th>Escala a</th>
+<th>Decide (uno solo)</th>
+<th>Plazo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Razón de tasas rural/urbano menor que 0,80 en una versión</td>
+<td>Responsable del modelo</td>
+<td>Comité de Ética e IA</td>
+<td>Comité de Ética e IA: la versión no pasa</td>
+<td>Antes del despliegue</td>
+</tr>
+<tr class="even">
+<td>Paciente supera el tope de espera</td>
+<td>Alerta del sistema</td>
+<td>Data owner clínico</td>
+<td>Data owner clínico, con revisión clínica</td>
+<td>30 días</td>
+</tr>
+<tr class="odd">
+<td>Egreso sin respaldo o registro duplicado</td>
+<td>Data steward</td>
+<td>Comité de priorización</td>
+<td>Comité de priorización: revierte el egreso</td>
+<td>Inmediato</td>
+</tr>
+<tr class="even">
+<td>Incidente de datos (filtración o acceso indebido)</td>
+<td>Custodio TIC</td>
+<td>EPD</td>
+<td>Director/a del Servicio de Salud</td>
+<td>Inmediato</td>
+</tr>
+<tr class="odd">
+<td>Paciente pide revisar su prioridad</td>
+<td>OIRS</td>
+<td>Comité de priorización</td>
+<td>Comité de priorización</td>
+<td>15 días hábiles</td>
+</tr>
+<tr class="even">
+<td>Sensibilidad cae más de 5 puntos</td>
+<td>Responsable del modelo</td>
+<td>Comité de Ética e IA</td>
+<td>Director/a del Servicio de Salud, si hay que suspender</td>
+<td>Sesión extraordinaria en 48 horas</td>
+</tr>
+<tr class="odd">
+<td>Presión para ajustar el modelo a metas COMGES</td>
+<td>Cualquier integrante de un comité</td>
+<td>Comité de Ética e IA</td>
+<td>Comité de Ética e IA, con acta</td>
+<td>Próxima sesión</td>
+</tr>
+<tr class="even">
+<td>Proveedor niega acceso al modelo o incumple el contrato</td>
+<td>Custodio TIC</td>
+<td>EPD y asesor jurídico</td>
+<td>Director/a del Servicio de Salud</td>
+<td>30 días</td>
+</tr>
+</tbody>
+</table>
+<p>Cada evento tiene un solo rol que decide, para que la matriz RACI
+(sección 4) tenga una única A por decisión. El responsable del modelo
+nunca aprueba su propia versión, y el EPD puede saltarse niveles en
+temas de privacidad.</p>
+<h2 id="raci">4. Matriz RACI de decisiones críticas</h2>
+<p>La matriz asigna, para cada decisión crítica de la tabla de
+escalamiento, quién la ejecuta (R), quién responde por ella (A) y a quién
+se consulta (C). Cada decisión tiene una sola A.</p>
+<p>Criterio: R es el rol que detecta y escala el evento; A es el único rol
+que decide; C es el rol al que se escala cuando no es el que decide. El
+anexo «Matriz RACI» (planilla Excel) agrega las 12 acciones del perfil
+NIST con el mismo criterio.</p>
+<table class="raci"><thead><tr><th>Decisión crítica</th><th>Dirección del Servicio de Salud</th><th>Comité de Ética e IA</th><th>Comité de priorización</th><th>Data owner clínico</th><th>Data steward</th><th>Custodio TIC</th><th>Resp. del modelo</th><th>EPD</th><th>OIRS</th><th>Asesor jurídico</th></tr></thead><tbody><tr><td>Razón de tasas rural/urbano menor que 0,80 en una versión</td><td></td><td>A</td><td></td><td></td><td></td><td></td><td>R</td><td></td><td></td><td></td></tr><tr><td>Paciente supera el tope de espera (detecta una alerta del sistema)</td><td></td><td></td><td></td><td>A</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Egreso sin respaldo o registro duplicado</td><td></td><td></td><td>A</td><td></td><td>R</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Incidente de datos (filtración o acceso indebido)</td><td>A</td><td></td><td></td><td></td><td></td><td>R</td><td></td><td>C</td><td></td><td></td></tr><tr><td>Paciente pide revisar su prioridad</td><td></td><td></td><td>A</td><td></td><td></td><td></td><td></td><td></td><td>R</td><td></td></tr><tr><td>Sensibilidad cae más de 5 puntos (suspender o no el asistente)</td><td>A</td><td>C</td><td></td><td></td><td></td><td></td><td>R</td><td></td><td></td><td></td></tr><tr><td>Presión para ajustar el modelo a metas COMGES (detecta cualquier integrante de un comité)</td><td></td><td>A</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>Proveedor niega acceso al modelo o incumple el contrato</td><td>A</td><td></td><td></td><td></td><td></td><td>R</td><td></td><td>C</td><td></td><td>C</td></tr></tbody></table>
+<p>La matriz confirma dos reglas del modelo operativo: el responsable del
+modelo nunca tiene la A de una versión, y la Dirección es la única que
+decide suspender el asistente o actuar ante el proveedor y los incidentes
+de datos.</p>
+<h2 id="politicas">5. Políticas de gobernanza</h2>
+<p>Cada política reúne en una sola ficha su control, indicador, umbral y
+evidencia verificable, para que pueda auditarse sin preguntar al equipo.
+Salen de las acciones MEASURE del perfil y de los controles de la matriz
+del Avance 1.</p>
+<h3>Política 1 · Equidad en la priorización</h3><table class="pol"><thead><tr><th>Elemento</th><th>Definición</th></tr></thead><tbody><tr><td>Objetivo</td><td>Que el asistente no dé menor prioridad a pacientes rurales, indígenas o inmigrantes con igual riesgo clínico, ni los egrese por causales administrativas.</td></tr><tr><td>Riesgos y acciones</td><td>R02, R12 y R15 · MEASURE_2_11 y MANAGE_1_3</td></tr><tr><td>Control</td><td>Prueba de paridad por subgrupo antes de cada versión y cada trimestre; la contactabilidad sale del puntaje; etiqueta de riesgo definida por clínicos, sin causales administrativas; ningún egreso por no contactabilidad sin 3 intentos por canales distintos (incluida la posta).</td></tr><tr><td>Indicador</td><td>(1) Razón de tasas de prioridad alta, pacientes rurales ÷ urbanos con igual riesgo clínico; (2) diferencia de falsos negativos entre ambos grupos; (3) tasa de egreso administrativo rural ÷ urbana.</td></tr><tr><td>Umbral</td><td>Razón ≥ 0,80; diferencia de falsos negativos ≤ 5 puntos porcentuales; egreso administrativo rural ≤ 1,25 veces el urbano.</td></tr><tr><td>Frecuencia</td><td>Antes de cada versión y una vez por trimestre; egresos, en una auditoría mensual.</td></tr><tr><td>Evidencia verificable</td><td>Informe de equidad por versión y acta de decisión del Comité de Ética e IA por versión.</td></tr><tr><td>Responsable</td><td>Responsable del modelo (revisa el Comité de Ética e IA); egresos: data steward de lista de espera.</td></tr><tr><td>Si no cumple</td><td>La versión no pasa a producción; el Comité de Ética e IA decide corregir o retirar (MANAGE_1_3).</td></tr><tr><td>Valor actual</td><td>v1.1: razón 0,79, <strong>no cumple</strong>. v1.2 (sin contactabilidad): razón 0,90 en el laboratorio de sesgo del Avance 1 (65,9 % de los rurales y 59,1 % de los urbanos en prioridad Alta o Media; corte sintético de 1.000 pacientes, sin ajustar por riesgo clínico). Falsos negativos y egresos: sin medir.</td></tr></tbody></table><h3>Política 2 · Monitoreo y suspensión del asistente</h3><table class="pol"><thead><tr><th>Elemento</th><th>Definición</th></tr></thead><tbody><tr><td>Objetivo</td><td>Detectar a tiempo si el asistente pierde precisión y poder volver a la priorización clínica manual.</td></tr><tr><td>Riesgos y acciones</td><td>R06 y R08 · MEASURE_2_4 y MANAGE_2_4</td></tr><tr><td>Control</td><td>Monitoreo mensual de la sensibilidad para alto riesgo y de la equidad por subgrupo; tablero que reporta en paralelo la antigüedad y el % de pacientes de alto riesgo atendidos en plazo clínico; procedimiento de suspensión probado una vez al año.</td></tr><tr><td>Indicador</td><td>(1) Sensibilidad para pacientes de alto riesgo: % de pacientes de alto riesgo clínico que el asistente clasifica con prioridad alta, también por subgrupo; (2) % de pacientes de alto riesgo atendidos en plazo clínico.</td></tr><tr><td>Umbral</td><td>Caída de sensibilidad ≤ 5 puntos respecto de la línea base; ≥ 90 % de pacientes de alto riesgo atendidos en plazo clínico.</td></tr><tr><td>Frecuencia</td><td>Una vez al mes; simulacro de suspensión una vez al año.</td></tr><tr><td>Evidencia verificable</td><td>Tablero e informe mensual; procedimiento de suspensión y registro del simulacro.</td></tr><tr><td>Responsable</td><td>Responsable del modelo (monitoreo); Dirección del Servicio de Salud (suspensión).</td></tr><tr><td>Si no cumple</td><td>Alerta al Comité de Ética e IA, que sesiona en 48 horas; si hay que suspender el asistente, decide la Dirección del Servicio de Salud (MANAGE_2_4).</td></tr><tr><td>Valor actual</td><td>Sin dato: falta fijar la línea base de sensibilidad antes del piloto.</td></tr></tbody></table><h3>Política 3 · Protección de los datos de salud</h3><table class="pol"><thead><tr><th>Elemento</th><th>Definición</th></tr></thead><tbody><tr><td>Objetivo</td><td>Que los datos de salud se usen solo para priorizar, con la información mínima necesaria y sin riesgo de reidentificar a los pacientes.</td></tr><tr><td>Riesgos y acciones</td><td>R05, R11 y R13 · MEASURE_2_10 y GOVERN_1_1</td></tr><tr><td>Control</td><td>Evaluación de impacto aprobada antes del piloto; seudonimización del set de entrenamiento y acceso por rol con revisión mensual de logs; generalización antes de entregar el set (edad en tramos, comuna a provincia); enmascaramiento de datos sensibles del texto libre; registro normativo revisado cada 6 meses.</td></tr><tr><td>Indicador</td><td>(1) Accesos no autorizados al set de entrenamiento; (2) k-anonimato del set entregado; (3) % de textos de interconsulta con datos sensibles sin enmascarar, en un muestreo de 100.</td></tr><tr><td>Umbral</td><td>0 accesos no autorizados; k ≥ 5; ≤ 1 % de textos sin enmascarar.</td></tr><tr><td>Frecuencia</td><td>Revisión mensual de logs y muestreo mensual; k-anonimato antes de cada entrega del set.</td></tr><tr><td>Evidencia verificable</td><td>Evaluación de impacto firmada, informe mensual de privacidad y registro normativo versionado y fechado.</td></tr><tr><td>Responsable</td><td>Encargado/a de protección de datos (EPD).</td></tr><tr><td>Si no cumple</td><td>El EPD puede detener el tratamiento y escala a la Dirección del Servicio de Salud.</td></tr><tr><td>Valor actual</td><td>Sin medir: la evaluación de impacto aún no está aprobada.</td></tr></tbody></table><h2 id="retro">6. Incorporación de la retroalimentación del Avance 1</h2>
+<p>Al cierre de este avance no se había recibido retroalimentación del
+docente sobre el Avance 1. Por eso esta sección recoge lo que el propio
+Avance 1 dejó abierto y muestra cómo lo resuelve el marco de gobernanza.
+Si llega retroalimentación antes del Avance 3, se incorporará allí.</p>
+<h3>Pendientes del Avance 1 que se resuelven en este avance</h3>
+<table><thead><tr><th>Qué quedó abierto en el Avance 1</th><th>Cómo se resuelve</th><th>Dónde</th></tr></thead><tbody>
+<tr><td>Supuesto del caso: la red no tiene encargado de datos.</td><td>Se crea el rol de EPD, que reporta a la Dirección y puede detener un tratamiento de datos.</td><td>Sección 3</td></tr>
+<tr><td>La base de licitud del art. 16 bis quedó «a validar con el encargado de protección de datos».</td><td>Registro normativo (GOVERN_1_1) y evaluación de impacto antes del piloto (MEASURE_2_10), a cargo del EPD.</td><td>Secciones 2 y 5</td></tr>
+<tr><td>La vigencia de la Ley 21.719 al 15-10-2027 se citó con la aprobación en comisión del proyecto que la postergaba.</td><td>Se actualiza con la Ley 21.855, publicada el 23 de noviembre de 2026.</td><td>Sección 1</td></tr>
+<tr><td>Los controles tenían responsable, pero no se definió quién decide ni a quién se escala.</td><td>Tabla de escalamiento y matriz RACI con una sola A por decisión.</td><td>Secciones 3 y 4</td></tr>
+<tr><td>El laboratorio de sesgo mostró una razón de 0,79 en la v1.1 y de 0,90 en la v1.2.</td><td>El umbral de 0,80 pasa a ser condición para usar una versión (MANAGE_1_3); la v1.2 queda como candidata, pendiente de medir falsos negativos.</td><td>Sección 5</td></tr>
+<tr><td>El mapa de partes interesadas propuso representantes de usuarios en el comité de ética e IA y facilitadores interculturales.</td><td>El Comité de Ética e IA incluye un representante del consejo de usuarios y el referente de salud intercultural; el aviso a pacientes se entrega también en mapudungun y creole.</td><td>Secciones 2 y 3</td></tr>
+</tbody></table>
+<h2 id="bitacora">7. Bitácora del grupo</h2>
+<h3>Roles en este avance</h3>
+<table><thead><tr><th>Rol</th><th>Integrante</th><th>Responsabilidad principal</th></tr></thead><tbody>
+<tr><td>Data Governance Lead</td><td>Gerardo Galán</td><td>Coordina el avance, administra el repositorio y la bitácora y asegura la entrega a tiempo</td></tr>
+<tr><td>Ethics &amp; Compliance Officer</td><td>Mabel Herrera</td><td>Vela por el análisis ético y normativo y verifica las citas a marcos y leyes</td></tr>
+<tr><td>Knowledge Engineer</td><td>Fernando López</td><td>Lidera el modelado semántico, las reglas y la parte técnica</td></tr>
+<tr><td>AI Risk Analyst / Comunicador</td><td>Carla Rojas</td><td>Prepara el resumen ejecutivo y la presentación</td></tr>
+</tbody></table>
+<h3>Registro de trabajo</h3>
+<table><thead><tr><th>Fecha</th><th>Integrante(s)</th><th>Qué se hizo</th><th>Decisión tomada</th></tr></thead><tbody>
+<tr><td>05-12-2026</td><td>Todo el equipo</td><td>Borrador del marco: clasificación regulatoria, perfil NIST de 12 acciones y modelo operativo de tres niveles</td><td>El AI Act se usa como referente, no como norma; no se crea un área de datos aparte</td></tr>
+<tr><td>12-12-2026</td><td>Todo el equipo</td><td>Matriz RACI, tres políticas, resumen ejecutivo, retroalimentación del Avance 1 y bitácora; se actualiza el estado del proyecto de ley de IA y el valor de la v1.2</td><td>Una sola A por decisión; las fichas MEASURE pasan a ser políticas completas</td></tr>
+</tbody></table>
+<h3>Declaración de uso de IA generativa</h3>
+<table><thead><tr><th>Herramienta</th><th>Para qué se usó</th><th>Cómo verificamos el resultado</th><th>Sección</th></tr></thead><tbody>
+<tr><td>Claude (Anthropic)</td><td>Completar la matriz RACI a partir del marco; redactar las políticas, el resumen ejecutivo y la sección de retroalimentación con el Avance 1 y el repositorio; buscar el estado del proyecto de ley de IA y de la Ley 21.855 en prensa</td><td>Revisión de cada sección por el equipo; contraste de normas, fechas y cifras con la fuente original; revisión de la declaración por la Ethics &amp; Compliance Officer con visto bueno del Data Governance Lead, según el acuerdo de equipo</td><td>Resumen y secciones 1, 3 a 7</td></tr>
+<tr><td>Claude (Anthropic)</td><td>Borrador de la clasificación regulatoria, el perfil NIST y el modelo operativo a partir de la matriz del Avance 1</td><td>Revisión de cada sección por el equipo y contraste de cada artículo y fecha citados con la fuente original</td><td>Secciones 1 a 3</td></tr>
+</tbody></table>
+<h2 id="fuentes">Fuentes</h2>
+<ul>
+<li>NIST (2023). <em>Artificial Intelligence Risk Management Framework
+(AI RMF 1.0)</em>, NIST AI 100-1. <a
+href="https://doi.org/10.6028/NIST.AI.100-1">doi.org/10.6028/NIST.AI.100-1</a></li>
+<li>Reglamento (UE) 2024/1689 de Inteligencia Artificial. <a
+href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1689">EUR-Lex</a>
+· <a
+href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3">Anexo
+III</a> y <a
+href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6">artículo
+6</a> en el AI Act Service Desk</li>
+<li>Digital Omnibus on AI: nuevas fechas de alto riesgo. <a
+href="https://www.orrick.com/ja-JP/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes">Orrick,
+julio 2026</a></li>
+<li>Ley 21.855, que posterga la Ley 21.719 al 15 de octubre de 2027. <a
+href="https://www.diarioconstitucional.cl/legislativo/publican-ley-que-posterga-la-entrada-en-vigor-de-la-normativa-sobre-proteccion-de-datos-personales">Diario
+Constitucional, 26 nov 2026</a></li>
+<li>Proyecto de ley de IA, boletines 15.869-19 y 16.821-19. <a
+href="https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmID=17429">Tramitación
+en la Cámara</a> · <a
+href="https://www.eldinamo.cl/opinion/2026/11/03/ley-de-ia-en-chile-el-riesgo-de-llegar-tarde-a-regular-el-futuro/">El
+Dínamo, nov 2026</a></li>
+<li>Indicación sustitutiva al proyecto de ley de IA. <a
+href="https://www.az.cl/expertos-valoran-libertad-para-innovar-de-indicacion-sustitutiva-de-ia-pero-advierten-que-hay-vacios/">AZ,
+con información de Diario Financiero, 10 dic 2026</a></li>
+<li>Grupo 5 (2026). Avance 1: ficha del caso e informe, matriz de riesgos,
+mapa de partes interesadas, laboratorio de sesgo y acuerdo de equipo. <a
+href="https://github.com/ggalanc1983/magister_etica_y_gobernanza">Repositorio
+del grupo</a> · <a href="https://ggalanc1983.github.io/magister_etica_y_gobernanza/">Dashboard
+del Avance 1</a></li>
+<li>Semana 3, Sesiones 5 y 6, caso VialSegura.</li>
+</ul>
+
+</main>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const C={
+"GOVERN 1":["Existen políticas, procesos y prácticas en toda la organización para mapear, medir y gestionar los riesgos de IA, y son transparentes y se aplican.","Policies, processes, procedures, and practices across the organization related to the mapping, measuring, and managing of AI risks are in place, transparent, and implemented effectively."],
+"GOVERN 2":["Hay estructuras de rendición de cuentas: los equipos y personas adecuados tienen atribuciones, responsabilidad y formación para gestionar los riesgos de IA.","Accountability structures are in place so that the appropriate teams and individuals are empowered, responsible, and trained for mapping, measuring, and managing AI risks."],
+"GOVERN 6":["Hay políticas para los riesgos y beneficios que vienen de software, datos y proveedores externos.","Policies and procedures are in place to address AI risks and benefits arising from third-party software and data and other supply chain issues."],
+"MAP 1":["El contexto del sistema está definido y se entiende.","Context is established and understood."],
+"MAP 2":["El sistema de IA está categorizado: qué tareas hace, con qué métodos y con qué límites.","Categorization of the AI system is performed."],
+"MAP 3":["Se entienden las capacidades, el uso previsto, los objetivos y los beneficios y costos esperados del sistema.","AI capabilities, targeted usage, goals, and expected benefits and costs compared with appropriate benchmarks are understood."],
+"MEASURE 2":["El sistema se evalúa según las características de una IA confiable.","AI systems are evaluated for trustworthy characteristics."],
+"MANAGE 1":["Los riesgos detectados al mapear y medir se priorizan, se responden y se gestionan.","AI risks based on assessments and other analytical output from the MAP and MEASURE functions are prioritized, responded to, and managed."],
+"MANAGE 2":["Hay estrategias planificadas y documentadas para maximizar beneficios y minimizar impactos negativos.","Strategies to maximize AI benefits and minimize negative impacts are planned, prepared, implemented, documented, and informed by input from relevant AI actors."],
+"MANAGE 4":["Los tratamientos de riesgo, incluida la respuesta, la recuperación y la comunicación, están documentados y se monitorean con regularidad.","Risk treatments, including response and recovery, and communication plans for the identified and measured AI risks are documented and monitored regularly."]};
+const S={
+"GOVERN_1_1":[22,"Los requisitos legales y regulatorios que afectan a la IA se entienden, se gestionan y se documentan.","Legal and regulatory requirements involving AI are understood, managed, and documented."],
+"GOVERN_2_1":[23,"Los roles, responsabilidades y canales de comunicación para gestionar los riesgos de IA están documentados y son claros para todos.","Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization."],
+"GOVERN_6_1":[24,"Hay políticas para los riesgos de IA asociados a terceros, incluido el riesgo de vulnerar su propiedad intelectual u otros derechos.","Policies and procedures are in place that address AI risks associated with third-party entities, including risks of infringement of a third-party's intellectual property or other rights."],
+"MAP_1_1":[26,"Se entienden y documentan el propósito, los usos beneficiosos, las leyes y normas del contexto y los lugares donde se usará el sistema, incluidos sus usuarios, impactos y limitaciones.","Intended purposes, potentially beneficial uses, context-specific laws, norms and expectations, and prospective settings in which the AI system will be deployed are understood and documented."],
+"MAP_2_3":[27,"Se identifican y documentan los aspectos de rigor científico y de prueba: diseño, recolección y selección de datos (disponibilidad, representatividad, idoneidad) y validez.","Scientific integrity and TEVV considerations are identified and documented, including those related to experimental design, data collection and selection (e.g., availability, representativeness, suitability), system trustworthiness, and construct validation."],
+"MAP_3_5":[27,"Los procesos de supervisión humana están definidos, evaluados y documentados según las políticas de GOVERN.","Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function."],
+"MEASURE_2_4":[29,"El funcionamiento y comportamiento del sistema y sus componentes se monitorean cuando está en producción.","The functionality and behavior of the AI system and its components – as identified in the MAP function – are monitored when in production."],
+"MEASURE_2_10":[30,"El riesgo de privacidad del sistema se examina y se documenta.","Privacy risk of the AI system – as identified in the MAP function – is examined and documented."],
+"MEASURE_2_11":[30,"La equidad y el sesgo se evalúan y sus resultados se documentan.","Fairness and bias – as identified in the MAP function – are evaluated and results are documented."],
+"MANAGE_1_3":[32,"Se desarrollan, planifican y documentan respuestas para los riesgos de alta prioridad: mitigar, transferir, evitar o aceptar.","Responses to the AI risks deemed high priority, as identified by the MAP function, are developed, planned, and documented. Risk response options can include mitigating, transferring, avoiding, or accepting."],
+"MANAGE_2_4":[32,"Hay mecanismos y responsables asignados para reemplazar, desconectar o desactivar un sistema cuyo desempeño no es el esperado.","Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use."],
+"MANAGE_4_1":[33,"Hay planes de monitoreo después del despliegue, con canales para recoger la opinión de usuarios, apelar y corregir decisiones, retirar el sistema, responder a incidentes y gestionar cambios.","Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management."]};
+const RK={"R01": {"ev": "Pacientes con puntaje bajo queden postergados indefinidamente y se deterioren sin que nadie revise su caso, lo que provocaría deterioro clínico o muerte en espera no detectados.", "causa": "Que el asistente ordena la lista por riesgo clínico sin un tope de espera por prestación", "af": "Pacientes de larga espera con puntaje bajo, en especial personas mayores", "norma": "No maleficencia y justicia; Ley 20.584, art. 2 (derecho a que las acciones de salud se den oportunamente y sin discriminación arbitraria)", "p": 4, "i": 5, "ctrl": "Tope de espera por especialidad (365 días en CNE) con alerta automática y revisión clínica obligatoria dentro de 30 días; meta: 100 % de los casos sobre el tope revisados", "tipo": "Detectivo", "resp": "Data owner clínico de la especialidad"}, "R02": {"ev": "El asistente asigne menor prioridad a pacientes rurales con igual o mayor riesgo clínico (razón de tasas 0,79 en la v1.1 del laboratorio de sesgo), lo que provocaría peores resultados de salud y discriminación indirecta.", "causa": "Que la contactabilidad y el tope de antigüedad actúan como proxy de la ruralidad y que estos pacientes tienen más datos faltantes", "af": "Pacientes rurales, de Alto Biobío, de pueblos originarios e inmigrantes", "norma": "Justicia; Ley 20.584, art. 2 y art. 7 (atención con pertinencia cultural en territorios con alta población indígena); Ley 20.609, art. 2 (discriminación arbitraria por etnia, nacionalidad o situación socioeconómica)", "p": 4, "i": 4, "ctrl": "Prueba de paridad por subgrupo antes de cada versión y cada trimestre: razón de tasas ≥ 0,80 y diferencia de falsos negativos ≤ 5 puntos porcentuales; la contactabilidad sale del puntaje", "tipo": "Detectivo", "resp": "Responsable del modelo (revisa el comité de ética e IA)"}, "R03": {"ev": "Los clínicos acepten las recomendaciones sin cuestionarlas, lo que provocaría decisiones de prioridad erróneas sin un responsable identificable.", "causa": "Que el asistente no muestra qué variables pesaron en cada recomendación y la bitácora es incompleta", "af": "Pacientes en lista de espera y profesionales clínicos", "norma": "Explicabilidad y autonomía; Ley 21.719, art. 3 letra g) (transparencia e información) y art. 8 bis (explicación e intervención humana ante decisiones automatizadas)", "p": 3, "i": 4, "ctrl": "Ficha de modelo versionada y explicación por caso con las 3 variables de mayor peso; meta: 100 % de recomendaciones con explicación y decisión registrada; una aceptación > 95 % en un mes gatilla revisión", "tipo": "Preventivo", "resp": "Responsable del modelo"}, "R04": {"ev": "El sistema egrese o despriorice a un paciente vivo registrado como fallecido, o fusione a dos personas distintas, lo que provocaría la pérdida de la atención y un daño grave y difícil de revertir.", "causa": "Que la red no tiene identificador único, hay RUN duplicados o inválidos e identificadores provisorios de inmigrantes, y se aceptan egresos sin respaldo", "af": "Pacientes con registros duplicados, inmigrantes con identificador provisorio y personas mayores", "norma": "No maleficencia; Ley 21.719, art. 3 letra d) (calidad: datos exactos, completos y actualizados); Ley 20.584, art. 2", "p": 4, "i": 5, "ctrl": "Conciliación mensual con Registro Civil y DEIS, validación del RUN (módulo 11) y detección de duplicados; ningún egreso por fallecimiento sin respaldo y doble verificación; meta: 0 egresos sin respaldo en la auditoría trimestral", "tipo": "Preventivo", "resp": "Data steward de lista de espera"}, "R05": {"ev": "Se traten datos sensibles con una finalidad distinta de la atención o se filtren, lo que provocaría un daño a la intimidad y exposición a discriminación.", "causa": "Que se reutilizan 5 años de historia clínica para entrenar el modelo sin evaluación de impacto, sin encargado de protección de datos y sin control de acceso por rol", "af": "Los pacientes cuya historia clínica se usa para entrenar", "norma": "No maleficencia (privacidad); Ley 21.719, art. 3 letra b) (finalidad), art. 16 bis (datos de salud) y art. 15 ter (evaluación de impacto); Ley 20.584, art. 13 (reserva de la ficha clínica)", "p": 3, "i": 5, "ctrl": "Evaluación de impacto aprobada antes del piloto, seudonimización del set de entrenamiento y acceso por rol con revisión mensual de logs; meta: 0 accesos no autorizados", "tipo": "Preventivo", "resp": "Encargado de protección de datos"}, "R06": {"ev": "El desempeño del modelo se degrade sin que nadie lo note, lo que provocaría priorizaciones cada vez menos precisas.", "causa": "Cambios en la demanda, en la oferta de especialistas o en la forma de registrar las interconsultas después del despliegue", "af": "Los pacientes en lista de espera", "norma": "Beneficencia y no maleficencia; Ley 21.719, art. 3 letra e) (responsabilidad: el responsable debe poder demostrar cumplimiento)", "p": 3, "i": 3, "ctrl": "Monitoreo mensual de la sensibilidad para alto riesgo y de la equidad por subgrupo; alerta si la sensibilidad cae más de 5 puntos respecto de la línea base", "tipo": "Detectivo", "resp": "Responsable del modelo"}, "R07": {"ev": "Se decidan prioridades fuera del asistente y sin trazabilidad, lo que provocaría decisiones imposibles de auditar y tratos desiguales.", "causa": "Que parte de los criterios de priorización vive en planillas Excel y actas que no se registran en el sistema", "af": "Los pacientes en lista de espera", "norma": "Explicabilidad (rendición de cuentas) y justicia; Ley 21.719, art. 3 letra a) (licitud: datos «sombra» sin base de licitud) y letra e) (responsabilidad)", "p": 4, "i": 3, "ctrl": "Inventario y cierre de planillas «sombra» en 90 días; toda priorización y acta se registra en el sistema; auditoría muestral mensual: 100 % de los cambios de prioridad con registro", "tipo": "Preventivo", "resp": "Data steward de lista de espera"}, "R08": {"ev": "La gestión presione para desatender la recomendación clínica o para ajustar el modelo a la meta, lo que provocaría la postergación de pacientes graves recién ingresados.", "causa": "Que las metas COMGES premian reducir la antigüedad de la lista, mientras el asistente prioriza por riesgo clínico", "af": "Pacientes de alto riesgo con poca antigüedad en la lista", "norma": "Beneficencia frente a justicia; Ley 20.584, art. 2 (atención oportuna)", "p": 3, "i": 4, "ctrl": "El comité fija y publica los criterios; el tablero reporta en paralelo la antigüedad y el % de pacientes de alto riesgo atendidos en plazo clínico (meta ≥ 90 %)", "tipo": "Preventivo", "resp": "Comité de priorización"}, "R09": {"ev": "La red no pueda auditar, corregir ni reemplazar el modelo, o el proveedor trate los datos fuera del encargo, lo que provocaría la pérdida de control sobre decisiones que afectan su salud y riesgo de uso indebido de sus datos.", "causa": "Que el contrato con el proveedor no asegura acceso al modelo ni a su documentación, ni un plan de salida", "af": "Los pacientes y la red", "norma": "Autonomía y explicabilidad; Ley 21.719, art. 15 bis (tratamiento por un tercero mandatario o encargado, con contrato que fije objeto, finalidad y seguridad)", "p": 2, "i": 4, "ctrl": "Contrato de encargo con cláusulas de auditoría independiente anual, acceso del auditor al modelo y plan de salida", "tipo": "Preventivo", "resp": "Dirección del Servicio de Salud"}, "R10": {"ev": "Los clínicos cambien prioridades sin dejar constancia del motivo, lo que provocaría la pérdida de trazabilidad y de la información necesaria para mejorar el modelo.", "causa": "Que la bitácora no obliga a registrar ni justificar las correcciones a la recomendación", "af": "Los pacientes cuya prioridad se cambia", "norma": "Explicabilidad (rendición de cuentas) y autonomía; Ley 21.719, art. 3 letra e) (responsabilidad); Ley 20.584, art. 12 (registro en la ficha clínica)", "p": 4, "i": 3, "ctrl": "Override con motivo obligatorio (campo no omitible) y revisión mensual con protocolo sin penalización; meta: 100 % de overrides con motivo", "tipo": "Preventivo", "resp": "Comité de priorización"}, "R11": {"ev": "Se reidentifique a pacientes de comunas pequeñas aunque el set esté seudonimizado, lo que provocaría la exposición de su condición de salud.", "causa": "Que el set de entrenamiento combina fecha de nacimiento, comuna y diagnósticos poco frecuentes", "af": "Pacientes de comunas pequeñas como Alto Biobío", "norma": "No maleficencia; Ley 21.719, art. 3 letra h) (confidencialidad) y art. 14 quinquies (medidas de seguridad); Ley 20.584, art. 13", "p": 2, "i": 5, "ctrl": "Generalizar antes de entregar el set (edad en tramos, comuna a provincia) y exigir k-anonimato ≥ 5; acceso por rol", "tipo": "Preventivo", "resp": "Encargado de protección de datos"}, "R12": {"ev": "Se egrese a pacientes por causales administrativas («contacto no corresponde», dos inasistencias) sin un intento activo de contacto, lo que provocaría la pérdida de su atención y una lista que baja por depuración y no por atención.", "causa": "La presión por mostrar reducciones de la lista y que los pacientes sin teléfono son difíciles de contactar", "af": "Pacientes rurales, personas mayores y personas sin teléfono", "norma": "Justicia; Ley 18.575, art. 52 (probidad administrativa); Ley 20.584, art. 2", "p": 2, "i": 5, "ctrl": "Ningún egreso por no contactabilidad sin 3 intentos por canales distintos (incluida la posta); auditoría mensual de causales por subgrupo con alerta si la tasa rural supera 1,25 veces la urbana", "tipo": "Detectivo", "resp": "Data steward de lista de espera"}, "R13": {"ev": "El modelo procese información sensible innecesaria (VIH, violencia, salud mental o datos de terceros), lo que provocaría un tratamiento desproporcionado y riesgo de exposición.", "causa": "Que la sospecha diagnóstica se registra en texto libre en APS sin reglas de minimización", "af": "Los pacientes y los terceros nombrados en la interconsulta", "norma": "No maleficencia; Ley 21.719, art. 3 letra c) (proporcionalidad) y art. 16 bis (datos de salud)", "p": 3, "i": 4, "ctrl": "Regla que detecta patrones sensibles y los enmascara antes del análisis; muestreo mensual de 100 textos con ≤ 1 % sin enmascarar", "tipo": "Detectivo", "resp": "Encargado de protección de datos"}, "R14": {"ev": "Un paciente sea postergado sin saber por qué ni cómo impugnarlo, lo que provocaría indefensión, reclamos y pérdida de confianza en la red.", "causa": "Que no se informa a los pacientes que un asistente de IA influye en su orden de atención ni cómo pedir una revisión", "af": "Los pacientes en lista de espera, sobre todo quienes enfrentan barreras de idioma o conectividad", "norma": "Autonomía y explicabilidad; Ley 21.719, art. 14 ter (deber de información) y art. 8 bis (si la revisión humana no es significativa); Ley 20.584, art. 37 (reclamo ante el prestador)", "p": 4, "i": 3, "ctrl": "Aviso en lenguaje claro al ingreso a la lista (también en mapudungun y creole) y canal OIRS para pedir revisión de la prioridad; meta: 100 % respondidos en ≤ 15 días hábiles", "tipo": "Preventivo", "resp": "Dirección del establecimiento (OIRS)"}, "R15": {"ev": "El modelo aprenda a postergar a los mismos grupos que ya esperaban más, lo que provocaría la perpetuación de la desigualdad en el acceso.", "causa": "Que la etiqueta de riesgo se aprende de prioridades y egresos históricos, que reflejan el acceso desigual del pasado y errores de registro", "af": "Pacientes rurales, inmigrantes y de comunas con menor oferta de especialistas", "norma": "Justicia; Ley 21.719, art. 3 letra d) (calidad); Ley 20.609, art. 2", "p": 3, "i": 4, "ctrl": "Etiqueta definida por clínicos (evento adverso o derivación urgente validada), sin causales administrativas; auditoría de 200 etiquetas con concordancia clínica (kappa) ≥ 0,80", "tipo": "Preventivo", "resp": "Data owner clínico, con el responsable del modelo"}};
+const CN={"GOVERN 1":"Políticas, procesos y prácticas","GOVERN 2":"Rendición de cuentas","GOVERN 6":"Terceros y cadena de suministro","MAP 1":"Contexto","MAP 2":"Categorización del sistema","MAP 3":"Capacidades, uso, beneficios y costos","MEASURE 2":"Evaluación de las características de una IA confiable","MANAGE 1":"Priorizar y responder a los riesgos","MANAGE 2":"Maximizar beneficios y minimizar impactos","MANAGE 4":"Tratamiento, respuesta y comunicación"};
+const FN={GOVERN:"Gobernar: quién decide y con qué reglas. Es transversal y sostiene a las otras tres funciones.",MAP:"Mapear: en qué contexto opera el sistema y a quién afecta.",MEASURE:"Medir: cómo sabemos si hay un problema (métricas, umbrales, monitoreo).",MANAGE:"Gestionar: qué hacemos con los riesgos ya mapeados y medidos."};
+const main=document.querySelector('main');
+for(const t of main.querySelectorAll('table')){const d=document.createElement('div');d.className='tw'+(t.rows[0].cells.length>=5?' wide':'')+(t.rows[0].cells.length===2?' two':'');t.before(d);d.append(t)}
+const re=/\b(?:GOVERN|MAP|MEASURE|MANAGE)_\d+_\d+\b|\bR(?:0[1-9]|1[0-5])\b/g;
+const w=document.createTreeWalker(main,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,a,button')?NodeFilter.FILTER_REJECT:(re.test(n.data)?(re.lastIndex=0,NodeFilter.FILTER_ACCEPT):NodeFilter.FILTER_SKIP)});
+const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+for(const n of nodes){const f=document.createDocumentFragment();let i=0;n.data.replace(re,(m,o)=>{f.append(n.data.slice(i,o));const b=document.createElement('button');b.type='button';b.className=m[0]==='R'?'k r':'k';b.dataset[m[0]==='R'?'r':'k']=m;b.textContent=m;f.append(b);i=o+m.length;return m});f.append(n.data.slice(i));n.replaceWith(f)}
+for(const t of main.querySelectorAll('table')){if(t.rows[0].cells[0].textContent.trim()!=='Subcategoría')continue;for(const r of [...t.rows].slice(1)){const b=r.cells[0].querySelector('.k[data-k]');if(!b)continue;const k=b.dataset.k,c=k.split('_')[0]+' '+k.split('_')[1];const s=document.createElement('span');s.className='cat';s.textContent='Categoría '+c+' · '+CN[c];r.cells[0].append(s)}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const cat=n=>n>=15?'Crítico':n>=8?'Alto':n>=4?'Medio':'Bajo';
+const html=el=>{if(el.dataset.k){const k=el.dataset.k,s=S[k],fn=k.split('_')[0],c=fn+' '+k.split('_')[1],cd=C[c];
+return `<h4>Función ${fn}</h4><p>${FN[fn]}</p><h4>Categoría ${c} · ${CN[c]}</h4><p>${cd[0]}</p><p class="en">${cd[1]}</p><h4>Subcategoría ${k.replace(/_/g,' ').replace(/ (\d+) (\d+)$/,' $1.$2')} · NIST AI 100-1, p. ${s[0]}</h4><p>${s[1]}</p><p class="en">${s[2]}</p>`}
+const id=el.dataset.r,r=RK[id],n=r.p*r.i;
+return `<h4>${id} · ${cat(n)} (P ${r.p} × I ${r.i} = ${n})</h4><p><strong>${esc(r.ev)}</strong></p><h4>Causa</h4><p>${esc(r.causa)}</p><h4>Afectados</h4><p>${esc(r.af)}</p><h4>Control</h4><p>${esc(r.ctrl)} (${esc(r.tipo)}; ${esc(r.resp)})</p>`};
+const tip=document.getElementById('tip');let cur=null,pt='mouse';
+const show=el=>{cur=el;tip.innerHTML=html(el);tip.classList.add('on');const b=el.getBoundingClientRect(),t=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;let x=Math.min(Math.max(12,b.left),W-t.width-12),y=b.bottom+8;if(y+t.height>H-12)y=Math.max(12,b.top-t.height-8);tip.style.left=x+'px';tip.style.top=y+'px'};
+const hide=()=>{cur=null;tip.classList.remove('on')};
+const tgt=e=>e.target.closest&&e.target.closest('.k[data-k],.k[data-r]');
+document.addEventListener('pointerdown',e=>{pt=e.pointerType},true);
+document.addEventListener('pointerover',e=>{const el=tgt(e);if(el&&e.pointerType!=='touch')show(el)});
+document.addEventListener('pointerout',e=>{const el=tgt(e);if(el&&e.pointerType!=='touch'&&!el.contains(e.relatedTarget))hide()});
+document.addEventListener('focusin',e=>{const el=tgt(e);if(el&&pt!=='touch')show(el)});
+document.addEventListener('focusout',hide);
+document.addEventListener('click',e=>{const el=tgt(e);if(el){if(pt==='touch'&&cur===el)hide();else show(el)}else hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(cur)show(cur)},{passive:true});
+}
+</script></body></html>
