@@ -34,5 +34,6 @@ Sitio: **https://ggalanc1983.github.io/magister_etica_y_gobernanza/** (GitHub Pa
 | `entrega-2/Avance 2 - Marco de gobernanza - Grupo 5.docx` | Informe del Avance 2 |
 | `entrega-2/Avance 2 - Marco de gobernanza - Grupo 5.html` | Informe del Avance 2 para leer o imprimir |
 | `entrega-2/Anexo - Matriz RACI - Grupo 5.xlsx` | Matriz RACI de decisiones críticas y acciones NIST |
+| `entrega-2/Inventario_de_datos_clasificado.xlsx` | Planilla de trabajo del grupo (Avances 1 y 2) |
 
 Los datos del laboratorio de sesgo provienen de un corte sintético generado por el equipo y no describen personas reales.
